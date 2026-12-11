@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQSO · Atividade 1 · Monte e leia a EPS</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F4F4;--red:#CF1818;--dred:#820F0F;--ink:#202020;--green:#19631A;--grey:#7A7A7A;--line:#D5D8DB;--blue:#2B5C8A;--amber:#B8860B;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,Segoe UI,Arial,sans-serif;font-size:17px;line-height:1.45}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--line);background:#fff}
+header .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+header .tag{background:var(--red);color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:700;letter-spacing:.5px}
+#stat{font-size:14px;color:var(--grey);font-weight:500;display:flex;gap:18px}
+#stat b{color:var(--ink)}
+.bar{height:6px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+main{max-width:1180px;margin:0 auto;padding:26px 24px 60px}
+h1{font-size:34px;margin:0 0 6px;line-height:1.15}
+h2{font-size:26px;margin:0 0 4px}
+.sub{color:var(--grey);margin:0 0 20px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.07);padding:22px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 26px;font:600 17px Poppins,sans-serif;cursor:pointer}
+.btn:hover{background:var(--dred)}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sec:hover{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+input[type=text]{font:500 18px Poppins,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;width:100%;max-width:420px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0 26px}
+.st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--grey);font-weight:500}
+.st b{display:block;color:var(--ink);font-size:14px}
+.st em{font-style:normal;color:var(--red);font-weight:700;font-size:12px}
+/* montar */
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.zone{background:#fff;border:2px dashed #b8bdc2;border-radius:12px;min-height:150px;padding:10px;transition:.15s}
+.zone h3{margin:0 0 2px;font-size:16px}
+.zone small{display:block;color:var(--grey);font-size:12.5px;margin-bottom:8px}
+.zone.over{border-color:var(--ink);background:#fafafa}
+.zone.hint{outline:3px solid #f0b3a0}
+.pool{margin-top:16px;padding:14px;background:#e9ebed;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;min-height:68px}
+.chip{background:#fff;border:1.5px solid var(--ink);border-radius:9px;padding:8px 13px;font-size:15px;font-weight:500;cursor:grab;user-select:none;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.chip.sel{background:var(--ink);color:#fff}
+.chip.ok{cursor:default;border-color:var(--green);box-shadow:none}
+.chip.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.zone .chip{display:block;margin:6px 0}
+.msg{min-height:50px;margin-top:12px;font-weight:600}
+.msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+/* quiz */
+.lay{display:grid;grid-template-columns:360px 1fr;gap:22px;align-items:start}
+.eps{font-size:14px;padding:0;overflow:hidden;position:sticky;top:12px}
+.eps .hd{background:var(--ink);color:#fff;padding:9px 14px;font-weight:700;display:flex;justify-content:space-between}
+.eps table{width:100%;border-collapse:collapse}
+.eps td{padding:7px 14px;border-top:1px solid var(--line);vertical-align:top}
+.eps td:first-child{color:var(--grey);width:44%;font-weight:500}
+.eps td:last-child{font-weight:600}
+.q{font-size:21px;font-weight:600;margin:0 0 16px}
+.ctx{background:#f1f2f3;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin:0 0 16px;font-size:16px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:13px 16px;margin:9px 0;font:500 17px Poppins,sans-serif;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--green);background:#e8f3e8}
+.opt.wrong{border-color:var(--red);background:#fbe9e9}
+.opt:disabled{cursor:default}
+.why{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:16px}
+.why.ok{background:#e8f3e8;border:1px solid var(--green)}
+.why.no{background:#fbe9e9;border:1px solid var(--red)}
+.pill{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+.timer{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;background:var(--green);width:100%}
+.big{font-size:60px;font-weight:700;color:var(--red);line-height:1}
+.res{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}
+.res div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--grey);font-weight:500}
+.res b{display:block;font-size:24px;color:var(--ink)}
+.foot{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+table.gab{width:100%;border-collapse:collapse;font-size:14px}
+table.gab td,table.gab th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.gab th{background:var(--ink);color:#fff}
+@media(max-width:900px){.lay,.g2,.zones{grid-template-columns:1fr}.eps{position:static}.steps,.res{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="tag">CQSO</span><span id="logo">Monte e leia a EPS</span></div>
+  <div id="stat"></div>
+</header>
+<div class="bar"><i id="prog"></i></div>
+<main id="app"></main>
+
+<script>
+"use strict";
+/* ============================================================ DADOS */
+const EPS_ROWS = [
+  ["Processo", "Eletrodo revestido"], ["Material das peças", "Aço carbono"], ["Espessura", "6 a 12 mm"],
+  ["Tipo de junta", "Topo, chanfro em V"], ["Eletrodo", "E7018, 3,2 mm"], ["Máquina", "Retificadora (corrente contínua)"],
+  ["Corrente", "100 a 130 A"], ["Posição", "Plana"], ["Velocidade de avanço", "10 a 20 cm/min"],
+  ["Pré-aquecimento", "Não exigido"], ["Temp. entre passes", "Máx. 250 °C"], ["Limpeza", "Escovar entre passes"]
+];
+const GROUPS = [
+  {id:"o", nome:"O QUÊ", sub:"o que vamos soldar", cor:"var(--blue)"},
+  {id:"c", nome:"COM O QUÊ", sub:"máquina, eletrodo, processo", cor:"var(--red)"},
+  {id:"h", nome:"COMO", sub:"regulagem, posição, velocidade", cor:"var(--green)"},
+  {id:"u", nome:"CUIDADOS", sub:"antes, durante e entre as soldas", cor:"var(--amber)"}
+];
+const CARDS = [
+  ["Material: aço carbono","o","O material da peça é o que vamos soldar: pertence ao 'O quê'."],
+  ["Espessura: 6 a 12 mm","o","A espessura da chapa também é sobre a peça: 'O quê'."],
+  ["Junta: topo, chanfro em V","o","A junta é a forma como as peças se encontram: 'O quê'."],
+  ["Processo: eletrodo revestido","c","O processo é a ferramenta usada: 'Com o quê'."],
+  ["Eletrodo: E7018, 3,2 mm","c","O eletrodo é o material de adição usado: 'Com o quê'."],
+  ["Máquina: retificadora (CC)","c","A máquina é equipamento: 'Com o quê'."],
+  ["Corrente: 100 a 130 A","h","A corrente é uma regulagem da máquina: 'Como'."],
+  ["Posição: plana","h","A posição define como o soldador trabalha: 'Como'."],
+  ["Velocidade: 10 a 20 cm/min","h","A velocidade de avanço é a forma de executar: 'Como'."],
+  ["Pré-aquecimento: não exigido","u","Aquecer ou não a peça antes é um cuidado."],
+  ["Temp. entre passes: máx. 250 °C","u","A temperatura entre as camadas é um cuidado durante a solda."],
+  ["Limpeza: escovar entre passes","u","Limpar entre as camadas é um cuidado."]
+];
+/* etapa 2: o que acontece se errar */
+const ERRAR = [
+  {q:"A corrente ficou MUITO BAIXA, abaixo da faixa. O que pode acontecer?", o:["A solda não funde direito com o metal (falta de fusão)","O eletrodo fica mais barato","A peça fica mais resistente"], a:0, why:"Pouca corrente é pouco calor: o metal de adição não se funde bem com a peça e a solda fica 'colada', sem unir de verdade."},
+  {q:"A corrente ficou MUITO ALTA, acima da faixa. O que pode acontecer?", o:["Nada, é só mais rápido","Respingos, mordedura e peça superaquecida","A solda sempre fica melhor"], a:1, why:"Muito calor derrete demais as bordas (mordedura), espirra metal e pode alterar o material ao redor."},
+  {q:"O soldador usou um eletrodo DIFERENTE do que a EPS manda. Qual o risco?", o:["Nenhum, eletrodo é tudo igual","Só muda a cor da solda","A solda pode ter outra resistência e risco de trincar"], a:2, why:"Cada eletrodo dá ao cordão uma resistência e uma tenacidade diferentes. A EPS foi testada com um eletrodo específico."},
+  {q:"A EPS exigia pré-aquecimento e o soldador pulou essa etapa. O que pode acontecer?", o:["A peça esfria rápido demais e pode trincar","A solda fica mais bonita","A máquina gasta menos energia"], a:0, why:"Em algumas chapas, esfriar rápido demais deixa o material duro e frágil, e aparecem trincas."},
+  {q:"O soldador não limpou a escória entre uma camada e outra. O que pode ficar dentro da solda?", o:["Ar quente","Escória presa (inclusão)","Água"], a:1, why:"A escória que sobra fica presa entre as camadas e vira um defeito escondido dentro da solda."},
+  {q:"O soldador andou rápido DEMAIS com o eletrodo. Qual o problema mais provável?", o:["Cordão fino e pouca penetração","Cordão muito grosso","A peça fica mais fria e perfeita"], a:0, why:"Com avanço rápido, entra pouco calor e pouco material: o cordão fica fino e pode não penetrar bem."},
+  {q:"A EPS cobre chapas de 6 a 12 mm, mas a peça tem 20 mm. Qual o problema?", o:["A EPS não foi testada para essa espessura","Nenhum, chapa grossa é mais fácil","A máquina não liga"], a:0, why:"A EPS só vale dentro das faixas em que foi testada. Chapa mais grossa esfria diferente e pede outro procedimento."},
+  {q:"A temperatura entre passes chegou a 400 °C e o limite é 250 °C. O que isso pode causar?", o:["A solda fica mais forte","Nada, o aço aguenta","O material perde tenacidade ao redor da solda"], a:2, why:"Calor demais acumulado altera a estrutura do aço e ele pode ficar mais frágil."}
+];
+/* etapa 3: ler a EPS */
+const LER = [
+  {q:"Qual é a corrente MÁXIMA permitida?", o:["100 A","130 A","250 A"], a:1, why:"Na linha 'Corrente' está 100 a 130 A: o máximo é 130 A."},
+  {q:"Qual eletrodo a EPS manda usar?", o:["E7018, 3,2 mm","E6013, 2,5 mm","E7018, 4,0 mm"], a:0, why:"Na linha 'Eletrodo': E7018, 3,2 mm."},
+  {q:"Esta EPS vale para uma chapa de 8 mm?", o:["Sim","Não"], a:0, why:"A faixa vai de 6 a 12 mm. 8 mm está dentro."},
+  {q:"Esta EPS vale para uma chapa de 15 mm?", o:["Sim","Não"], a:1, why:"15 mm passa de 12 mm, que é o limite da faixa."},
+  {q:"Posso soldar com a peça na posição vertical?", o:["Sim","Não, só plana"], a:1, why:"Na linha 'Posição' está apenas 'Plana'. Vertical não foi testada."},
+  {q:"Preciso aquecer a peça antes de soldar?", o:["Sim, sempre","Não, não é exigido"], a:1, why:"Na linha 'Pré-aquecimento': não exigido."},
+  {q:"A máquina está regulada em 95 A. Está dentro da EPS?", o:["Sim","Não"], a:1, why:"A faixa começa em 100 A. 95 A está abaixo."},
+  {q:"Qual a MENOR espessura de chapa que esta EPS cobre?", o:["3 mm","6 mm","12 mm"], a:1, why:"A faixa de espessura começa em 6 mm."},
+  {q:"A peça chegou a 280 °C entre uma camada e outra. Está dentro da EPS?", o:["Sim","Não, o máximo é 250 °C"], a:1, why:"A linha 'Temp. entre passes' limita em 250 °C."},
+  {q:"O soldador quer usar um eletrodo de 4,0 mm. Pode?", o:["Pode, é só mais grosso","Não, a EPS manda 3,2 mm"], a:1, why:"A EPS foi testada com 3,2 mm. Outro diâmetro muda o resultado."},
+  {q:"Corrente de exatamente 130 A. Está dentro da EPS?", o:["Sim, o limite está incluso","Não, tem que ser menos que 130"], a:0, why:"'100 a 130 A' inclui os dois extremos."},
+  {q:"Qual o processo de soldagem desta EPS?", o:["MIG/MAG","Eletrodo revestido","TIG"], a:1, why:"Na linha 'Processo': eletrodo revestido."}
+];
+/* etapa 4: verdadeiro ou falso */
+const VF = [
+  ["A EPS é como uma receita: diz como fazer a solda.", true, "É exatamente a ideia: o mesmo passo a passo para obter o mesmo resultado."],
+  ["Se o soldador é bom, a EPS é opcional.", false, "Mesmo um ótimo soldador precisa seguir a EPS. Ela garante o resultado e prova que o processo é controlado."],
+  ["Uma EPS pode ser usada sem nenhum teste antes.", false, "Ela só vale depois que uma peça soldada seguindo o rascunho é testada e aprovada."],
+  ["A EPS traz faixas permitidas, e não só números fixos.", true, "Por exemplo: corrente de 100 a 130 A, e não um valor só."],
+  ["Se a corrente ficou fora da faixa, a EPS não cobre aquela solda.", true, "Fora da faixa, o procedimento não foi testado."],
+  ["Quem confere se a solda seguiu a EPS é o inspetor.", true, "O inspetor compara o que foi feito com o que a EPS manda."],
+  ["Trocar de eletrodo revestido para MIG/MAG não exige nova EPS.", false, "Mudar o processo de soldagem é uma mudança grande: exige uma EPS nova, com novo teste."],
+  ["Se a solda ficou bonita, não importa se seguiu a EPS.", false, "Solda bonita pode esconder defeito por dentro. O que vale é o procedimento seguido e provado."],
+  ["A EPS é aprovada por testes, como dobrar e esticar peças soldadas.", true, "São os ensaios do teste de qualificação."],
+  ["Uma EPS vale para qualquer chapa de aço, de qualquer espessura.", false, "A EPS tem faixas de espessura e de material."]
+];
+/* etapa 5: desafio relâmpago */
+const DES_OPT = ["Pode seguir: a EPS cobre","Não coberto: ajustar ou testar de novo","Basta o chefe autorizar de palavra"];
+const DESAFIO = [
+  ["Corrente de 115 A em chapa de 10 mm.",0,"115 A e 10 mm estão dentro das faixas."],
+  ["Trocar o processo para MIG/MAG.",1,"Mudar o processo é uma mudança grande: pede nova EPS."],
+  ["Chapa de 20 mm.",1,"20 mm passa dos 12 mm da faixa."],
+  ["Outro soldador qualificado usa a mesma EPS, no mesmo dia.",0,"Qualquer soldador qualificado pode seguir a mesma EPS. É a ideia de repetir o resultado."],
+  ["A peça é de aço inox, e não de aço carbono.",1,"Outro material não foi testado nesta EPS."],
+  ["Corrente de 140 A.",1,"140 A passa de 130 A, o limite da faixa."],
+  ["Solda na posição vertical.",1,"A EPS só cobre posição plana."],
+  ["Outra máquina retificadora, mesma corrente de 110 A.",0,"Mesmo tipo de máquina e mesma regulagem dentro da faixa: a EPS continua valendo."],
+  ["Trocar para eletrodo E6013.",1,"Outro eletrodo muda o resultado: não está na EPS."],
+  ["Dia diferente, mesma máquina, corrente de 100 A.",0,"100 A é o limite inferior e está incluso. O dia não importa."]
+];
+const ETAPAS = [
+  {k:"montar", n:"Montar a EPS", min:8, sub:"Arraste cada informação para o grupo certo."},
+  {k:"errar", n:"E se errar?", min:7, sub:"O que acontece quando uma regra da EPS não é seguida."},
+  {k:"ler", n:"Ler a EPS", min:12, sub:"Responda olhando para a EPS ao lado."},
+  {k:"vf", n:"Verdadeiro ou falso", min:5, sub:"Dez afirmações sobre a EPS."},
+  {k:"des", n:"Desafio relâmpago", min:8, sub:"A EPS cobre? Você tem 20 segundos por situação."}
+];
+const MAXPTS = [CARDS.length*10, ERRAR.length*10, LER.length*10, VF.length*10, DESAFIO.length*15];
+
+/* ============================================================ ESTADO */
+const S = {nome:"", etapa:0, i:0, pts:[0,0,0,0,0], ac:[0,0,0,0,0], t0:0};
+const $ = (s, el=document) => el.querySelector(s);
+const app = $("#app");
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const total = () => S.pts.reduce((a,b)=>a+b,0);
+const MAXTOT = MAXPTS.reduce((a,b)=>a+b,0);
+let tick = null;
+function setProg(){
+  const done = S.etapa + (S.etapaProg||0);
+  $("#prog").style.width = (done/ETAPAS.length*100)+"%";
+  $("#stat").innerHTML = S.nome ? `<span>Aluno: <b>${esc(S.nome)}</b></span><span>Pontos: <b>${total()}</b></span><span>Tempo: <b id="clk">0:00</b></span>` : "";
+}
+function clock(){
+  clearInterval(tick);
+  tick = setInterval(()=>{ const s=Math.floor((Date.now()-S.t0)/1000); const el=$("#clk"); if(el) el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); },1000);
+}
+
+/* ============================================================ TELAS */
+function telaInicio(){
+  S.etapaProg = 0; setProg();
+  app.innerHTML = `
+  <h1>Monte e leia a EPS</h1>
+  <p class="sub">Atividade 1 · CQSO · duração: cerca de 35 a 40 minutos · individual</p>
+  <div class="card">
+    <p style="margin-top:0">Você vai passar por <b>5 etapas</b>. Em todas, a EPS é a protagonista: primeiro você monta uma, depois aprende o que acontece quando se erra, lê a EPS, testa o que sabe e termina com um desafio contra o relógio.</p>
+    <div class="steps">${ETAPAS.map((e,i)=>`<div class="st"><b>${i+1}. ${e.n}</b>${e.sub}<br><em>~${e.min} min</em></div>`).join("")}</div>
+    <p><b>Digite seu nome para começar:</b></p>
+    <input id="nome" type="text" maxlength="40" placeholder="Seu nome completo" autocomplete="off">
+    <p style="margin-bottom:0"><button class="btn" id="go">Começar</button></p>
+  </div>`;
+  const go = () => { const v=$("#nome").value.trim(); if(!v){$("#nome").focus();return;} S.nome=v; S.t0=Date.now(); S.etapa=0; clock(); telaEtapa(); };
+  $("#go").onclick = go; $("#nome").onkeydown = e => { if(e.key==="Enter") go(); };
+  $("#nome").focus();
+  if (location.hash === "#prof") app.insertAdjacentHTML("beforeend", `<p style="margin-top:20px"><button class="btn sec" id="gabbtn">Gabarito (professor)</button></p>`), $("#gabbtn").onclick = telaGabarito;
+}
+function telaEtapa(){
+  const e = ETAPAS[S.etapa]; S.i = 0; S.etapaProg = 0; setProg();
+  const extras = [
+    "Uma EPS é uma folha dividida em 4 grupos. Cada informação pertence a um deles. Arraste (ou clique no cartão e depois no grupo).",
+    "Cada regra da EPS existe por um motivo. Aqui você vai ligar o erro ao problema que ele pode causar.",
+    "A EPS ficará na tela, ao lado das perguntas. Procure a resposta na própria EPS: é isso que um inspetor faz.",
+    "Decida se cada frase é verdadeira ou falsa. Depois de responder, leia a explicação.",
+    "Situações reais de oficina. Decida rápido se a EPS cobre. Quanto mais rápido, mais pontos. Se o tempo acabar, a questão conta como errada."
+  ][S.etapa];
+  app.innerHTML = `<p class="pill">ETAPA ${S.etapa+1} DE ${ETAPAS.length} · ~${e.min} min</p><h1>${e.n}</h1><p class="sub">${e.sub}</p>
+  <div class="card"><p style="margin-top:0">${extras}</p><button class="btn" id="ok">Começar etapa</button></div>`;
+  $("#ok").onclick = () => [telaMontar, ()=>telaQuiz("errar"), ()=>telaQuiz("ler"), telaVF, telaDesafio][S.etapa]();
+}
+function proxima(){
+  if (S.etapa >= ETAPAS.length-1) return telaFinal();
+  S.etapa++; telaEtapa();
+}
+function epsPanel(){
+  return `<div class="card eps"><div class="hd"><span>EPS Nº 01</span><span>Rev. 0</span></div><table>${EPS_ROWS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`;
+}
+
+/* ---------- etapa 1: montar ---------- */
+function telaMontar(){
+  const cards = shuffle(CARDS.map((c,i)=>({i,t:c[0],g:c[1],why:c[2],tent:0})));
+  let sel = null, feitos = 0;
+  app.innerHTML = `<p class="pill">ETAPA 1 · MONTAR A EPS</p>
+  <div class="zones">${GROUPS.map(g=>`<div class="zone" data-g="${g.id}" style="border-top:6px solid ${g.cor}"><h3 style="color:${g.cor}">${g.nome}</h3><small>${g.sub}</small></div>`).join("")}</div>
+  <div class="pool" id="pool"></div><div class="msg" id="msg">Arraste os cartões para o grupo certo, ou clique no cartão e depois no grupo.</div>`;
+  const pool = $("#pool"), msg = $("#msg");
+  cards.forEach(c => {
+    const el = document.createElement("div"); el.className = "chip"; el.textContent = c.t; el.draggable = true; el.dataset.i = c.i; c.el = el; pool.appendChild(el);
+    el.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", c.i); sel = c; });
+    el.addEventListener("click", () => { if (el.classList.contains("ok")) return; $$(".chip.sel").forEach(x=>x.classList.remove("sel")); sel = c; el.classList.add("sel"); msg.className="msg"; msg.textContent="Agora clique no grupo certo."; });
+  });
+  function soltar(zone, c){
+    if (!c) return;
+    if (c.g === zone.dataset.g){
+      c.el.classList.remove("sel"); c.el.classList.add("ok"); c.el.draggable = false; zone.appendChild(c.el);
+      const p = c.tent===0 ? 10 : 5; S.pts[0]+=p; if(c.tent===0) S.ac[0]++; feitos++;
+      msg.className="msg ok"; msg.textContent = "Certo! "+c.why+"  (+"+p+")"; setProg(); sel=null;
+      if (feitos === cards.length){ S.etapaProg=1; setProg(); msg.insertAdjacentHTML("afterend", `<p><button class="btn" id="nx">Continuar</button></p>`); $("#nx").onclick = proxima; }
+    } else {
+      c.tent++; c.el.classList.remove("bad"); void c.el.offsetWidth; c.el.classList.add("bad");
+      const certo = GROUPS.find(g=>g.id===c.g);
+      msg.className="msg err"; msg.textContent = "Ainda não. "+(c.tent>=2 ? "Dica: pense em '"+certo.sub+"'." : "Tente outro grupo.");
+    }
+  }
+  $$(".zone").forEach(z => {
+    z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("over"); });
+    z.addEventListener("dragleave", () => z.classList.remove("over"));
+    z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("over"); const i = +e.dataTransfer.getData("text/plain"); soltar(z, cards.find(c=>c.i===i)); });
+    z.addEventListener("click", e => { if (e.target.closest(".chip")) return; if (sel) soltar(z, sel); });
+  });
+}
+function $$(s){ return Array.from(document.querySelectorAll(s)); }
+
+/* ---------- etapas 2 e 3: quiz de múltipla escolha ---------- */
+function telaQuiz(tipo){
+  const idx = tipo==="errar" ? 1 : 2, base = tipo==="errar" ? ERRAR : LER;
+  const lista = shuffle(base).map(q => { const ops = shuffle(q.o.map((t,i)=>({t,ok:i===q.a}))); return {q:q.q, ops, why:q.why}; });
+  let i = 0;
+  const rod = () => {
+    const q = lista[i]; S.etapaProg = i/lista.length; setProg();
+    const corpo = `<span class="pill">ETAPA ${idx+1} · PERGUNTA ${i+1} DE ${lista.length}</span>
+      <p class="q">${esc(q.q)}</p><div id="ops">${q.ops.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join("")}</div><div id="fb"></div>`;
+    app.innerHTML = tipo==="ler" ? `<div class="lay">${epsPanel()}<div class="card">${corpo}</div></div>` : `<div class="card" style="max-width:820px">${corpo}</div>`;
+    $$(".opt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, ok = q.ops[k].ok;
+      $$(".opt").forEach((x,j)=>{ x.disabled = true; if (q.ops[j].ok) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      if (ok){ S.pts[idx]+=10; S.ac[idx]++; }
+      setProg();
+      $("#fb").innerHTML = `<div class="why ${ok?"ok":"no"}"><b>${ok?"Correto!":"Não foi dessa vez."}</b> ${esc(q.why)}</div><p><button class="btn" id="nx">${i===lista.length-1?"Terminar etapa":"Próxima"}</button></p>`;
+      $("#nx").onclick = () => { i++; if (i<lista.length) rod(); else proxima(); };
+      $("#nx").focus();
+    });
+  };
+  rod();
+}
+
+/* ---------- etapa 4: verdadeiro ou falso ---------- */
+function telaVF(){
+  const lista = shuffle(VF); let i = 0;
+  const rod = () => {
+    const q = lista[i]; S.etapaProg = i/lista.length; setProg();
+    app.innerHTML = `<div class="card" style="max-width:820px"><span class="pill">ETAPA 4 · AFIRMAÇÃO ${i+1} DE ${lista.length}</span>
+      <p class="q">${esc(q[0])}</p>
+      <div style="display:flex;gap:14px"><button class="opt" data-v="1" style="text-align:center">Verdadeiro</button><button class="opt" data-v="0" style="text-align:center">Falso</button></div><div id="fb"></div></div>`;
+    $$(".opt").forEach(b => b.onclick = () => {
+      const v = b.dataset.v==="1", ok = v===q[1];
+      $$(".opt").forEach(x=>{ x.disabled=true; if ((x.dataset.v==="1")===q[1]) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      if (ok){ S.pts[3]+=10; S.ac[3]++; } setProg();
+      $("#fb").innerHTML = `<div class="why ${ok?"ok":"no"}"><b>${ok?"Correto!":"Não foi dessa vez."}</b> ${esc(q[2])}</div><p><button class="btn" id="nx">${i===lista.length-1?"Terminar etapa":"Próxima"}</button></p>`;
+      $("#nx").onclick = () => { i++; if (i<lista.length) rod(); else proxima(); };
+      $("#nx").focus();
+    });
+  };
+  rod();
+}
+
+/* ---------- etapa 5: desafio relâmpago ---------- */
+function telaDesafio(){
+  const lista = shuffle(DESAFIO).map(d => ({q:d[0], ops:shuffle(DES_OPT.map((t,k)=>({t,ok:k===d[1]}))), why:d[2]}));
+  let i = 0, tmo = null; const LIM = 20000;
+  const rod = () => {
+    const q = lista[i]; S.etapaProg = i/lista.length; setProg(); let fim = false;
+    app.innerHTML = `<div class="lay">${epsPanel()}<div class="card"><span class="pill">ETAPA 5 · SITUAÇÃO ${i+1} DE ${lista.length}</span>
+      <div class="timer"><i id="tb"></i></div><p class="q">${esc(q.q)}</p><p class="sub" style="margin-top:-6px">A EPS cobre essa situação?</p>
+      <div id="ops">${q.ops.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join("")}</div><div id="fb"></div></div></div>`;
+    const t0 = Date.now(), tb = $("#tb");
+    const bar = setInterval(()=>{ const r = Math.max(0, 1-(Date.now()-t0)/LIM); tb.style.width = (r*100)+"%"; tb.style.background = r<.3 ? "var(--red)" : "var(--green)"; }, 100);
+    const encerrar = (k) => {
+      if (fim) return; fim = true; clearInterval(bar); clearTimeout(tmo);
+      const ok = k>=0 && q.ops[k].ok; const seg = (Date.now()-t0)/1000;
+      $$(".opt").forEach((x,j)=>{ x.disabled = true; if (q.ops[j].ok) x.classList.add("right"); });
+      if (k>=0 && !ok) $$(".opt")[k].classList.add("wrong");
+      let p = 0; if (ok){ p = 10 + (seg<=8 ? 5 : seg<=14 ? 3 : 0); S.ac[4]++; S.pts[4]+=p; } setProg();
+      $("#fb").innerHTML = `<div class="why ${ok?"ok":"no"}"><b>${ok?"Correto! +"+p:(k<0?"Tempo esgotado.":"Não foi dessa vez.")}</b> ${esc(q.why)}</div><p><button class="btn" id="nx">${i===lista.length-1?"Ver resultado":"Próxima"}</button></p>`;
+      $("#nx").onclick = () => { i++; if (i<lista.length) rod(); else proxima(); };
+      $("#nx").focus();
+    };
+    $$(".opt").forEach(b => b.onclick = () => encerrar(+b.dataset.k));
+    tmo = setTimeout(()=>encerrar(-1), LIM);
+  };
+  rod();
+}
+
+/* ---------- final ---------- */
+function telaFinal(){
+  clearInterval(tick); S.etapaProg = 0; S.etapa = ETAPAS.length; setProg();
+  const seg = Math.floor((Date.now()-S.t0)/1000), tempo = Math.floor(seg/60)+" min "+String(seg%60).padStart(2,"0")+" s";
+  const pc = Math.round(total()/MAXTOT*100);
+  const nivel = pc>=85 ? ["Leitor(a) de EPS","Você domina o essencial: sabe o que é uma EPS e sabe aplicá-la."] : pc>=60 ? ["Quase lá","Você entendeu a ideia. Revise as etapas em que perdeu pontos."] : ["Vale revisar","Releia os slides sobre a EPS e tente de novo com calma."];
+  const linhas = ETAPAS.map((e,i)=>`${i+1}. ${e.n}: ${S.pts[i]}/${MAXPTS[i]} pontos`).join("\n");
+  const txt = `CQSO · Atividade 1 · Monte e leia a EPS\nAluno: ${S.nome}\nPontuação: ${total()}/${MAXTOT} (${pc}%)\nTempo: ${tempo}\n${linhas}`;
+  app.innerHTML = `<h1>Resultado final</h1><p class="sub">${esc(S.nome)} · tempo: ${tempo}</p>
+  <div class="card"><div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap"><div><div class="big">${pc}%</div><div style="color:var(--grey);font-weight:500">${total()} de ${MAXTOT} pontos</div></div>
+  <div><h2 style="color:var(--red)">${nivel[0]}</h2><p style="margin:0">${nivel[1]}</p></div></div>
+  <div class="res">${ETAPAS.map((e,i)=>`<div>${e.n}<b>${S.pts[i]}/${MAXPTS[i]}</b></div>`).join("")}</div>
+  <p style="margin-bottom:6px"><b>Mostre esta tela ao professor</b> ou copie o resultado:</p>
+  <div class="foot"><button class="btn" id="cp">Copiar resultado</button><button class="btn sec" id="rp">Jogar de novo</button></div><div class="msg" id="mm"></div></div>`;
+  $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(txt); $("#mm").className="msg ok"; $("#mm").textContent="Resultado copiado. Cole onde o professor pedir."; } catch(e){ $("#mm").className="msg"; $("#mm").innerHTML = "Copie manualmente:<pre style='white-space:pre-wrap'>"+esc(txt)+"</pre>"; } };
+  $("#rp").onclick = () => { S.pts=[0,0,0,0,0]; S.ac=[0,0,0,0,0]; S.nome=""; telaInicio(); };
+}
+
+/* ---------- gabarito do professor (abrir com #prof) ---------- */
+function telaGabarito(){
+  const certo = (l) => l.o[l.a];
+  app.innerHTML = `<h1>Gabarito (professor)</h1><p class="sub">Etapas 2 a 5. A etapa 1 (montar) está no quadro abaixo.</p>
+  <div class="card"><h2>Etapa 1: grupos</h2><table class="gab"><tr><th>Cartão</th><th>Grupo</th></tr>${CARDS.map(c=>`<tr><td>${esc(c[0])}</td><td>${GROUPS.find(g=>g.id===c[1]).nome}</td></tr>`).join("")}</table></div>
+  <div class="card" style="margin-top:16px"><h2>Etapa 2: e se errar?</h2><table class="gab"><tr><th>Pergunta</th><th>Resposta</th></tr>${ERRAR.map(q=>`<tr><td>${esc(q.q)}</td><td>${esc(certo(q))}</td></tr>`).join("")}</table></div>
+  <div class="card" style="margin-top:16px"><h2>Etapa 3: ler a EPS</h2><table class="gab"><tr><th>Pergunta</th><th>Resposta</th></tr>${LER.map(q=>`<tr><td>${esc(q.q)}</td><td>${esc(certo(q))}</td></tr>`).join("")}</table></div>
+  <div class="card" style="margin-top:16px"><h2>Etapa 4: verdadeiro ou falso</h2><table class="gab"><tr><th>Afirmação</th><th>Resposta</th></tr>${VF.map(q=>`<tr><td>${esc(q[0])}</td><td>${q[1]?"Verdadeiro":"Falso"}</td></tr>`).join("")}</table></div>
+  <div class="card" style="margin-top:16px"><h2>Etapa 5: desafio relâmpago</h2><table class="gab"><tr><th>Situação</th><th>Resposta</th></tr>${DESAFIO.map(q=>`<tr><td>${esc(q[0])}</td><td>${esc(DES_OPT[q[1]])}</td></tr>`).join("")}</table></div>
+  <p><button class="btn sec" id="vb">Voltar</button></p>`;
+  $("#vb").onclick = telaInicio;
+}
+telaInicio();
+</script>
+</body>
+</html>
